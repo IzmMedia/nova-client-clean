@@ -5,12 +5,12 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.client.render.RenderTickCounter;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -20,10 +20,9 @@ import java.time.format.DateTimeFormatter;
 
 @Mixin(InGameHud.class)
 public abstract class InGameHudMixin {
-    @Shadow public abstract void render(DrawContext context, float tickCounter);
 
     @Inject(method = "render", at = @At("TAIL"))
-    private void nova$renderHud(DrawContext g, float tickCounter, CallbackInfo ci) {
+    private void nova$renderHud(DrawContext g, RenderTickCounter tickCounter, CallbackInfo ci) {
         var c = NovaClient.CONFIG;
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.player == null || mc.options.hudHidden) return;
@@ -102,8 +101,7 @@ public abstract class InGameHudMixin {
                     int durability = s.getMaxDamage() <= 0 ? 100
                         : Math.max(0, 100 - (int)(100.0 * s.getDamage() / s.getMaxDamage()));
 
-                    g.drawText(mc.textRenderer,
-                        Text.literal(durability + "%"),
+                    g.drawText(mc.textRenderer, Text.literal(durability + "%"),
                         ax + 18, ay + i * 18 + 5, fg, true);
                 }
             }
