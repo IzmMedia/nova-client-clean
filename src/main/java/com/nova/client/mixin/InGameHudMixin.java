@@ -1,4 +1,3 @@
-
 package com.nova.client.mixin;
 
 import com.nova.client.NovaClient;
@@ -6,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.hud.InGameHud;
 import net.minecraft.client.network.PlayerListEntry;
+import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
@@ -87,12 +87,19 @@ public abstract class InGameHudMixin {
             int ax = 8, ay = bottom - 78;
             g.fill(ax - 3, ay - 3, ax + 24, ay + 74, bg);
 
-            for (int i = 0; i < 4; i++) {
-                ItemStack s = mc.player.getInventory().armor.get(3 - i);
+            EquipmentSlot[] slots = {
+                EquipmentSlot.HEAD,
+                EquipmentSlot.CHEST,
+                EquipmentSlot.LEGS,
+                EquipmentSlot.FEET
+            };
+
+            for (int i = 0; i < slots.length; i++) {
+                ItemStack s = mc.player.getEquippedStack(slots[i]);
                 g.drawItem(s, ax, ay + i * 18);
 
                 if (!s.isEmpty()) {
-                    int durability = s.getDamage() == 0 ? 100
+                    int durability = s.getMaxDamage() <= 0 ? 100
                         : Math.max(0, 100 - (int)(100.0 * s.getDamage() / s.getMaxDamage()));
 
                     g.drawText(mc.textRenderer,
