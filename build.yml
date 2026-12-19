@@ -1,0 +1,32 @@
+name: Build NOVA CLIENT
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build mod
+        run: gradle build --no-daemon
+      - name: Prepare JAR artifact
+        shell: bash
+        run: |
+          JAR=$(find build/libs -maxdepth 1 -type f -name "*.jar" ! -name "*-sources.jar" | head -n 1)
+          test -n "$JAR"
+          mkdir -p dist
+          cp "$JAR" dist/NOVA-CLIENT-1.21.11.jar
+      - name: Upload JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-CLIENT-1.21.11
+          path: dist/NOVA-CLIENT-1.21.11.jar
+          if-no-files-found: error

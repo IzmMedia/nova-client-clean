@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nova_client",
+  "version": "${version}",
+  "name": "NOVA CLIENT",
+  "description": "A configurable client-side HUD and utility menu.",
+  "authors": ["NOVA"],
+  "environment": "client",
+  "entrypoints": { "client": ["com.nova.client.NovaClient"] },
+  "mixins": ["nova_client.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.18.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
